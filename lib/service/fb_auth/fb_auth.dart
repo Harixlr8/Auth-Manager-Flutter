@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class FacebookAuthService {
   // Method to login with Facebook
@@ -8,34 +9,60 @@ class FacebookAuthService {
 
   Future<AccessToken?> login() async {
     try {
-      
       final LoginResult result = await FacebookAuth.instance.login();
 
       if (result.status == LoginStatus.success) {
-        // If the login was successful, return the access token
         final AccessToken accessToken = result.accessToken!;
 
-        final OAuthCredential authCredential =
+        final OAuthCredential facebookCredential =
             FacebookAuthProvider.credential(accessToken.tokenString);
+        try {
+          final UserCredential userCredential =
+              await auth.signInWithCredential(facebookCredential);
+          return result.accessToken;
+        } 
+        on FirebaseAuthException catch (e) {
+          if (e.code == 'account-exists-with-different-credential') {
+            final email = e.email;
+            final signInMethods = await auth.fetchSignInMethodsForEmail(email!);
 
-        final UserCredential userCredential =
-            await auth.signInWithCredential(authCredential);
+            if (signInMethods.contains('google.com')) {
+              print("Account exists with Google. Signing in with Google...");
+              final googleUserCredential = await signInWithGoogle();
+              await googleUserCredential.user
+                  ?.linkWithCredential(facebookCredential);
 
-        final User? user = userCredential.user;
-        return result.accessToken;
-      } else {
-        // Handle login error or cancellation
-        if (kDebugMode) {
-          print('Facebook login failed: ${result.status}');
+              return result.accessToken;
+            } else {
+              print(
+                  'Account exists with a different provider: ${signInMethods.join(', ')}');
+              return null;
+            }
+          } else {
+            print('Error during Facebook login: ${e.message}');
+          }
         }
+      } else {
+        print('Facebook login failed: ${result.status}');
         return null;
       }
     } catch (e) {
-      if (kDebugMode) {
-        print('Error during Facebook login: $e');
-      }
+      print('Error during Facebook login: $e');
       return null;
     }
+  }
+
+  // Placeholder method for Google sign-in
+  Future<UserCredential> signInWithGoogle() async {
+    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+    final GoogleSignInAuthentication googleAuth =
+        await googleUser!.authentication;
+    final googleCredential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
+
+    return await auth.signInWithCredential(googleCredential);
   }
 
   // Method to log out from Facebook

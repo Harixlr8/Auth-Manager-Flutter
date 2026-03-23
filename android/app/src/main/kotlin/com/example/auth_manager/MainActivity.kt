@@ -2,4 +2,6 @@ package com.example.auth_manager
 
 import io.flutter.embedding.android.FlutterActivity
 
-class MainActivity: FlutterActivity()
+class MainActivity: FlutterActivity(){
+    private val channelName="Uni"
+}

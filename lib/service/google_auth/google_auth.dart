@@ -25,8 +25,10 @@ class GoogleAUthService implements AuthService {
       if (googleUser == null) {
         return null;
       }
+
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
+          
       final AuthCredential credential = GoogleAuthProvider.credential(
           idToken: googleAuth.idToken, accessToken: googleAuth.accessToken);
 
@@ -38,7 +40,6 @@ class GoogleAUthService implements AuthService {
       if (user == null) {
         return null;
       }
-
       return Users(
         id: user.uid,
         name: user.displayName ?? '',

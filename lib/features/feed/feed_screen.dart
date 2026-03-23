@@ -94,6 +94,12 @@ class _FeedScreenState extends State<FeedScreen> {
     });
   }
 
+  void onRemoveVideo() {
+    setState(() {
+      _video = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -199,10 +205,16 @@ class _FeedScreenState extends State<FeedScreen> {
                   const Text(
                     'Pick a Video',
                   ),
+                  const SizedBox(
+                    height: 100,
+                  ),
                   _video == null
                       ? const Text('No media selected.')
                       : _video!.path.endsWith('.mp4')
-                          ? VideoPlayerWidget(file: _video!)
+                          ? VideoPlayerWidget(
+                              file: _video!,
+                              onRemove: onRemoveVideo,
+                            )
                           : Image.file(_video!),
                   const SizedBox(
                     height: 10,
@@ -234,52 +246,11 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 }
 
-// class VideoPlayerWidget extends StatefulWidget {
-//   final File file;
-
-//   const VideoPlayerWidget({super.key, required this.file});
-
-//   @override
-//   _VideoPlayerWidgetState createState() => _VideoPlayerWidgetState();
-// }
-
-// class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
-//   late VideoPlayerController _controller;
-//   bool _isInitialized = false;
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     _controller = VideoPlayerController.file(widget.file)
-//       ..initialize().then((_) {
-//         setState(() {
-//           _isInitialized = true;
-//         });
-//         _controller.play();  // Auto-play after initialization
-//       });
-//   }
-
-//   @override
-//   void dispose() {
-//     _controller.dispose();  // Dispose the controller when the widget is disposed
-//     super.dispose();
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return _isInitialized
-//         ? AspectRatio(
-//             aspectRatio: _controller.value.aspectRatio,
-//             child: VideoPlayer(_controller),
-//           )
-//         : Center(child: CircularProgressIndicator());
-//   }
-// }
-
 class VideoPlayerWidget extends StatefulWidget {
   final File file;
-
-  const VideoPlayerWidget({super.key, required this.file});
+  final VoidCallback onRemove;
+  const VideoPlayerWidget(
+      {super.key, required this.file, required this.onRemove});
 
   @override
   _VideoPlayerWidgetState createState() => _VideoPlayerWidgetState();
@@ -326,9 +297,21 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                   backgroundColor: Colors.grey,
                 ),
               ),
+              Positioned(
+                top: 10.0,
+                right: 10.0,
+                child: IconButton(
+                  icon: const CircleAvatar(
+                      backgroundColor: Colors.white,
+                      child: Icon(Icons.close, color: Colors.black)),
+                  onPressed: widget.onRemove, // Calls the remove function
+                ),
+              ),
             ],
           )
-        : const Center(child: CircularProgressIndicator());
+        : const Center(
+            child: CircularProgressIndicator(),
+          );
   }
 }
 

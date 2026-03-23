@@ -89,7 +89,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       final user = await authService.signIn(
                           _emailController.text, _passwordController.text);
                       try {
-                        if (user != null) {
+                        if (user != null) 
+                        {
                           Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
                                 builder: (context) => FeedScreen(
